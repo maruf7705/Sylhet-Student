@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>সিলেট স্টুডেন্ট পোর্টাল · Sylhet Student Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+  :root {
+    --canvas: #FAF9F6;
+    --card: #FFFFFF;
+    --ink: #1B1A17;
+    --ink-soft: #34322D;
+    --muted: #8A857C;
+    --border: #E7E3DB;
+    --border-strong: #D8D3C8;
+    --error: #C24A3F;
+    --error-bg: #FBF1EF;
+    --ok: #3E6B4F;
+    --ok-bg: #EFF4F0;
+    --info-bg: #F3F1EB;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--canvas);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.lang-bn { font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif; }
+
+  /* Quiet paper background: faint grid + soft warm light from the top */
+  .bg {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(to right, rgba(27,26,23,0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(27,26,23,0.035) 1px, transparent 1px),
+      radial-gradient(circle 700px at 50% -12%, rgba(214,199,170,0.28), transparent),
+      radial-gradient(circle 520px at 92% 108%, rgba(190,199,183,0.20), transparent);
+    background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%;
+  }
+
+  .page {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 32px 20px 44px;
+  }
+
+  /* Language switch — quiet, editorial */
+  .lang-toggle {
+    position: absolute; top: 26px; right: 28px; z-index: 20;
+    display: flex; align-items: center; gap: 2px;
+    font-size: 13px; color: var(--muted);
+  }
+  .lang-toggle button {
+    border: none; background: transparent; cursor: pointer;
+    font: inherit; font-size: 13px; color: var(--muted);
+    padding: 8px 6px; letter-spacing: .02em;
+    border-bottom: 1.5px solid transparent;
+    transition: color .25s ease, border-color .25s ease;
+    min-height: 36px;
+  }
+  .lang-toggle button:hover { color: var(--ink); }
+  .lang-toggle button.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .lang-toggle .sep { color: var(--border-strong); }
+
+  .card {
+    width: 100%; max-width: 400px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(27,26,23,0.04), 0 12px 32px rgba(27,26,23,0.05);
+    padding: 44px 40px 32px;
+    opacity: 0; transform: translateY(16px);
+    animation: cardIn .55s cubic-bezier(.22,.61,.36,1) .08s forwards;
+  }
+  @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: Georgia, 'Hind Siliguri', 'Times New Roman', serif;
+    font-size: 27px; font-weight: 400; letter-spacing: -0.01em;
+    line-height: 1.2; margin-bottom: 8px; color: var(--ink);
+  }
+  .sub { font-size: 14px; color: var(--muted); line-height: 1.55; margin-bottom: 26px; }
+
+  .demo-badge {
+    display: none; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+  }
+  .demo-badge.show { display: block; }
+  .demo-badge::before { content: "● "; color: #C9A25E; }
+
+  .btn-google {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 12px; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink);
+    cursor: pointer; min-height: 46px;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .btn-google:hover { border-color: var(--ink); background: #FDFCFA; }
+  .btn-google svg { width: 17px; height: 17px; flex: none; }
+
+  .divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 22px 0 20px; color: var(--muted); font-size: 12px;
+    letter-spacing: .04em;
+  }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .forms-wrap { position: relative; }
+  form { display: flex; flex-direction: column; gap: 18px; }
+  form.leaving { animation: formOut .22s ease forwards; }
+  form.entering { animation: formIn .3s cubic-bezier(.22,.61,.36,1) forwards; }
+  @keyframes formOut { to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes formIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  form[hidden] { display: none; }
+
+  .field { opacity: 0; animation: fieldIn .45s ease-out forwards; }
+  .field:nth-child(1) { animation-delay: .18s; }
+  .field:nth-child(2) { animation-delay: .24s; }
+  .field:nth-child(3) { animation-delay: .30s; }
+  .field:nth-child(4) { animation-delay: .36s; }
+  .field:nth-child(5) { animation-delay: .42s; }
+  @keyframes fieldIn { to { opacity: 1; } }
+
+  .lbl-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 7px; }
+  label {
+    display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft);
+  }
+  .input-wrap { position: relative; }
+  input {
+    width: 100%; font: inherit; font-size: 14.5px; color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 12px 14px; min-height: 46px;
+    outline: none; transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  input::placeholder { color: #B9B4AA; }
+  input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(27,26,23,0.07); }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  input.has-toggle { padding-right: 64px; }
+
+  .toggle-pass {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: transparent; border: none; cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted);
+    padding: 8px 10px; border-radius: 6px;
+    transition: color .2s ease;
+  }
+  .toggle-pass:hover { color: var(--ink); }
+
+  .err {
+    font-size: 12.5px; color: var(--error); margin-top: 6px;
+    min-height: 17px; display: block;
+  }
+  .shake { animation: shakeX .4s ease; }
+  @keyframes shakeX { 0% { transform: translateX(0); } 20% { transform: translateX(-4px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
+
+  .link {
+    color: var(--muted); text-decoration: none; font-weight: 500; cursor: pointer;
+    background: none; border: none; font: inherit; font-size: 12.5px; padding: 0;
+    border-bottom: 1px solid transparent; transition: color .2s ease, border-color .2s ease;
+  }
+  .link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .btn-primary {
+    width: 100%; border: 1px solid var(--ink); cursor: pointer;
+    background: var(--ink); color: #FCFBF9;
+    font: inherit; font-size: 14.5px; font-weight: 500; letter-spacing: .01em;
+    border-radius: 8px; padding: 13px; min-height: 48px; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    transition: background .2s ease, transform .18s ease, box-shadow .2s ease;
+  }
+  .btn-primary:hover { background: #000; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(27,26,23,0.18); }
+  .btn-primary:active { transform: translateY(0); box-shadow: none; }
+  .btn-primary:disabled { opacity: .65; cursor: wait; transform: none; box-shadow: none; }
+
+  .spinner {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff;
+    animation: spin .7s linear infinite; display: none;
+  }
+  .loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .switch-mode {
+    text-align: center; font-size: 13.5px; color: var(--muted);
+    margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+  }
+  .switch-mode .link { font-size: 13.5px; color: var(--ink); border-bottom-color: var(--border-strong); margin-left: 4px; }
+  .switch-mode .link:hover { border-bottom-color: var(--ink); }
+
+  .banner {
+    display: none; font-size: 13px; line-height: 1.5;
+    border-radius: 8px; padding: 11px 14px; margin-bottom: 18px;
+  }
+  .banner.show { display: block; animation: fieldIn .3s ease-out forwards; opacity: 1; }
+  .banner.error { background: var(--error-bg); color: #8F372E; border: 1px solid #EBD2CE; }
+  .banner.info { background: var(--info-bg); color: #5B5648; border: 1px solid var(--border); }
+
+  .success-overlay {
+    position: absolute; inset: 0; border-radius: 12px; z-index: 30;
+    background: rgba(255,255,255,0.96);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    text-align: center; padding: 24px;
+  }
+  .success-overlay.show { display: flex; animation: fieldIn .35s ease-out forwards; opacity: 1; }
+  .check-circle { width: 58px; height: 58px; }
+  .check-circle .ring { stroke: var(--ok); stroke-width: 2.5; fill: var(--ok-bg); stroke-dasharray: 214; stroke-dashoffset: 214; animation: draw .6s ease-out forwards; }
+  .check-circle .tick { stroke: var(--ok); stroke-width: 3.5; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; stroke-dashoffset: 48; animation: draw .4s ease-out .45s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .success-overlay h2 { font-family: Georgia, 'Hind Siliguri', serif; font-size: 20px; font-weight: 400; }
+  .success-overlay p { font-size: 13.5px; color: var(--muted); word-break: break-word; }
+
+  .card-holder { position: relative; width: 100%; max-width: 400px; }
+
+  .foot-note {
+    margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center;
+    max-width: 400px; line-height: 1.6;
+  }
+  .foot-note code { background: #F2F0EA; border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: 11px; font-family: Menlo, Consolas, monospace; }
+
+  @media (max-width: 480px) {
+    .card { padding: 34px 24px 26px; }
+    .lang-toggle { top: 14px; right: 16px; }
+    .page { padding-top: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    .card, .field { opacity: 1; transform: none; }
+  }
+</style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true">
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" id="btnEn" onclick="setLang('en')">English</button>
+      <span class="sep">/</span>
+      <button type="button" id="btnBn" class="active" onclick="setLang('bn')">বাংলা</button>
+    </div>
+    <div class="page">
+      <div class="card-holder">
+        <div class="card">
+          <div class="demo-badge" id="demoBadge" data-i18n="preview">প্রিভিউ মোড</div>
+          <p class="eyebrow" data-i18n="eyebrow">সিলেট স্টুডেন্ট পোর্টাল</p>
+          <h1 id="headline" data-i18n="titleLogin">আবার স্বাগতম।</h1>
+          <p class="sub" id="subtitle" data-i18n="subtitleLogin">সাইন ইন করে আপনার ক্লাস, নোটিশ আর পড়াশোনার সবকিছু এক জায়গায় দেখুন।</p>
+          <div class="banner" id="banner" role="alert" aria-live="polite">
+          </div>
+          <button type="button" class="btn-google" id="googleBtn">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.1 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+              <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.1 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+              <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.4-11.3-8l-6.5 5C9.6 39.6 16.3 44 24 44z"/>
+              <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41.4 35.4 44 30.1 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+            </svg>
+            <span data-i18n="google">Google দিয়ে এগিয়ে যান</span>
+          </button>
+          <div class="divider">
+            <span data-i18n="divider">অথবা</span>
+          </div>
+          <div class="forms-wrap">
+            <!-- LOGIN -->
+            <form id="loginForm" novalidate>
+              <div class="field">
+                <label for="loginEmail" data-i18n="emailLbl">ইমেইল</label>
+                <div class="input-wrap" style="margin-top:7px">
+                  <input type="email" id="loginEmail" autocomplete="email" data-i18n-ph="emailPh" placeholder="you@university.edu" />
+                </div>
+                <span class="err" id="loginEmailErr" aria-live="polite">
+                </span>
+              </div>
+              <div class="field">
+                <div class="lbl-row">
+                  <label for="loginPass" data-i18n="passLbl">পাসওয়ার্ড</label>
+                  <button type="button" class="link" id="forgotLink" data-i18n="forgot">পাসওয়ার্ড ভুলে গেছেন?</button>
+                </div>
+                <div class="input-wrap">
+                  <input type="password" id="loginPass" class="has-toggle" autocomplete="current-password" placeholder="••••••••" />
+                  <button type="button" class="toggle-pass" data-target="loginPass" data-i18n="show">দেখান</button>
+                </div>
+                <span class="err" id="loginPassErr" aria-live="polite">
+                </span>
+              </div>
+              <div class="field">
+                <button type="submit" class="btn-primary" id="loginSubmit">
+                  <span class="spinner" aria-hidden="true">
+                  </span>
+                  <span data-i18n="loginBtn">সাইন ইন</span>
+                </button>
+              </div>
+            </form>
+            <!-- SIGNUP -->
+            <form id="signupForm" hidden novalidate>
+              <div class="field">
+                <label for="suName" data-i18n="nameLbl">পূর্ণ নাম</label>
+                <div class="input-wrap" style="margin-top:7px">
+                  <input type="text" id="suName" autocomplete="name" data-i18n-ph="namePh" placeholder="সনদ অনুযায়ী আপনার নাম" />
+                </div>
+                <span class="err" id="suNameErr" aria-live="polite">
+                </span>
+              </div>
+              <div class="field">
+                <label for="suEmail" data-i18n="emailLbl">ইমেইল</label>
+                <div class="input-wrap" style="margin-top:7px">
+                  <input type="email" id="suEmail" autocomplete="email" data-i18n-ph="emailPh" placeholder="you@university.edu" />
+                </div>
+                <span class="err" id="suEmailErr" aria-live="polite">
+                </span>
+              </div>
+              <div class="field">
+                <label for="suPass" data-i18n="passLbl">পাসওয়ার্ড</label>
+                <div class="input-wrap" style="margin-top:7px">
+                  <input type="password" id="suPass" class="has-toggle" autocomplete="new-password" data-i18n-ph="passHint" placeholder="কমপক্ষে ৬ অক্ষর" />
+                  <button type="button" class="toggle-pass" data-target="suPass" data-i18n="show">দেখান</button>
+                </div>
+                <span class="err" id="suPassErr" aria-live="polite">
+                </span>
+              </div>
+              <div class="field">
+                <label for="suPass2" data-i18n="pass2Lbl">পাসওয়ার্ড নিশ্চিত করুন</label>
+                <div class="input-wrap" style="margin-top:7px">
+                  <input type="password" id="suPass2" autocomplete="new-password" placeholder="••••••••" />
+                </div>
+                <span class="err" id="suPass2Err" aria-live="polite">
+                </span>
+              </div>
+              <div class="field">
+                <button type="submit" class="btn-primary" id="signupSubmit">
+                  <span class="spinner" aria-hidden="true">
+                  </span>
+                  <span data-i18n="signupBtn">অ্যাকাউন্ট খুলুন</span>
+                </button>
+              </div>
+            </form>
+          </div>
+          <p class="switch-mode">
+            <span id="switchText" data-i18n="noAccount">নতুন এসেছেন?</span>
+            <button type="button" class="link" id="switchBtn" data-i18n="signupLink">অ্যাকাউন্ট খুলুন</button>
+          </p>
+        </div>
+        <!-- Success overlay -->
+        <div class="success-overlay" id="successOverlay" role="status">
+          <svg class="check-circle" viewBox="0 0 72 72" aria-hidden="true">
+            <circle class="ring" cx="36" cy="36" r="33"/>
+            <path class="tick" d="M22 37l10 10 18-20"/>
+          </svg>
+          <h2 id="successTitle">সফল</h2>
+          <p id="successMsg">
+          </p>
+        </div>
+      </div>
+      <p class="foot-note" data-i18n="demoNote">Firebase যুক্ত করতে এই ফাইলের firebaseConfig-এ আপনার প্রজেক্ট কনফিগ বসান। ততক্ষণ পেজটি প্রিভিউ মোডে চলবে।</p>
+    </div>
+    <script>
+/* =========================================================
+   i18n — English + Bangla
+========================================================= */
+const T = {
+  en: {
+    eyebrow: "Sylhet Student Portal",
+    preview: "Preview mode",
+    titleLogin: "Welcome back.",
+    titleSignup: "Create your account.",
+    subtitleLogin: "Sign in to see your classes, notices and study materials in one place.",
+    subtitleSignup: "Join Sylhet's student community — it takes less than a minute.",
+    google: "Continue with Google",
+    divider: "or",
+    emailLbl: "Email",
+    passLbl: "Password",
+    pass2Lbl: "Confirm password",
+    nameLbl: "Full name",
+    emailPh: "you@university.edu",
+    namePh: "Your name as it appears on records",
+    passHint: "At least 6 characters",
+    show: "Show",
+    hide: "Hide",
+    forgot: "Forgot your password?",
+    loginBtn: "Sign in",
+    signupBtn: "Create account",
+    noAccount: "New here?",
+    haveAccount: "Already have an account?",
+    signupLink: "Create an account",
+    loginLink: "Sign in",
+    demoNote: "Connect Firebase by pasting your project config into firebaseConfig in this file. Until then, the page runs in preview mode.",
+    errEmail: "That doesn't look like a valid email",
+    errPass: "Use at least 6 characters",
+    errPass2: "These passwords don't match",
+    errName: "Please tell us your name",
+    successLogin: "Signed in",
+    successSignup: "Account created",
+    successLoginMsg: "Good to see you again.",
+    successSignupMsg: "Welcome aboard.",
+    resetSent: "If that account exists, a reset link is on its way.",
+    resetNeedEmail: "Enter your email first, then try again.",
+    fbWrong: "That email and password don't match our records",
+    fbExists: "An account with this email already exists",
+    fbWeak: "Use at least 6 characters",
+    fbGeneric: "Something went wrong on our end. Please try again.",
+    fbPopup: "The Google window was closed before finishing."
+  },
+  bn: {
+    eyebrow: "সিলেট স্টুডেন্ট পোর্টাল",
+    preview: "প্রিভিউ মোড",
+    titleLogin: "আবার স্বাগতম।",
+    titleSignup: "আপনার অ্যাকাউন্ট খুলুন।",
+    subtitleLogin: "সাইন ইন করে আপনার ক্লাস, নোটিশ আর পড়াশোনার সবকিছু এক জায়গায় দেখুন।",
+    subtitleSignup: "সিলেটের শিক্ষার্থীদের সঙ্গে যুক্ত হোন — শুরু করতে এক মিনিটও লাগে না।",
+    google: "Google দিয়ে এগিয়ে যান",
+    divider: "অথবা",
+    emailLbl: "ইমেইল",
+    passLbl: "পাসওয়ার্ড",
+    pass2Lbl: "পাসওয়ার্ড নিশ্চিত করুন",
+    nameLbl: "পূর্ণ নাম",
+    emailPh: "you@university.edu",
+    namePh: "সনদ অনুযায়ী আপনার নাম",
+    passHint: "কমপক্ষে ৬ অক্ষর",
+    show: "দেখান",
+    hide: "লুকান",
+    forgot: "পাসওয়ার্ড ভুলে গেছেন?",
+    loginBtn: "সাইন ইন",
+    signupBtn: "অ্যাকাউন্ট খুলুন",
+    noAccount: "নতুন এসেছেন?",
+    haveAccount: "আগে থেকেই অ্যাকাউন্ট আছে?",
+    signupLink: "অ্যাকাউন্ট খুলুন",
+    loginLink: "সাইন ইন",
+    demoNote: "Firebase যুক্ত করতে এই ফাইলের firebaseConfig-এ আপনার প্রজেক্ট কনফিগ বসান। ততক্ষণ পেজটি প্রিভিউ মোডে চলবে।",
+    errEmail: "ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না",
+    errPass: "কমপক্ষে ৬ অক্ষর ব্যবহার করুন",
+    errPass2: "পাসওয়ার্ড দুটি মিলছে না",
+    errName: "অনুগ্রহ করে আপনার নাম লিখুন",
+    successLogin: "সাইন ইন সম্পন্ন",
+    successSignup: "অ্যাকাউন্ট তৈরি হয়েছে",
+    successLoginMsg: "আবার দেখা হয়ে ভালো লাগল।",
+    successSignupMsg: "আপনাকে স্বাগতম।",
+    resetSent: "অ্যাকাউন্টটি থাকলে রিসেট লিঙ্ক পাঠানো হয়েছে।",
+    resetNeedEmail: "আগে আপনার ইমেইল লিখুন, তারপর আবার চেষ্টা করুন।",
+    fbWrong: "ইমেইল ও পাসওয়ার্ড আমাদের রেকর্ডের সাথে মিলছে না",
+    fbExists: "এই ইমেইলে ইতিমধ্যে একটি অ্যাকাউন্ট আছে",
+    fbWeak: "কমপক্ষে ৬ অক্ষর ব্যবহার করুন",
+    fbGeneric: "আমাদের দিক থেকে একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+    fbPopup: "Google উইন্ডোটি শেষ হওয়ার আগে বন্ধ হয়ে গেছে।"
+  }
+};
+/* Safe storage: some previews/iframes block localStorage entirely —
+   without this guard the whole script would crash on load. */
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+};
+let lang = store.get("lang") || "bn";
+let mode = "login";
+
+function t(key) { return T[lang][key] || T.en[key] || key; }
+
+function setLang(l) {
+  lang = l;
+  store.set("lang", l);
+  document.documentElement.lang = l;
+  document.body.classList.toggle("lang-bn", l === "bn");
+  document.getElementById("btnEn").classList.toggle("active", l === "en");
+  document.getElementById("btnBn").classList.toggle("active", l === "bn");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    el.placeholder = t(el.getAttribute("data-i18n-ph"));
+  });
+  refreshModeText();
+}
+
+function refreshModeText() {
+  document.getElementById("headline").textContent = t(mode === "login" ? "titleLogin" : "titleSignup");
+  document.getElementById("subtitle").textContent = t(mode === "login" ? "subtitleLogin" : "subtitleSignup");
+  document.getElementById("switchText").textContent = t(mode === "login" ? "noAccount" : "haveAccount");
+  document.getElementById("switchBtn").textContent = t(mode === "login" ? "signupLink" : "loginLink");
+}
+
+/* =========================================================
+   Mode switch (login <-> signup)
+========================================================= */
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+document.getElementById("switchBtn").addEventListener("click", () => {
+  const leaving = mode === "login" ? loginForm : signupForm;
+  const entering = mode === "login" ? signupForm : loginForm;
+  mode = mode === "login" ? "signup" : "login";
+  hideBanner();
+  const swap = () => {
+    leaving.hidden = true;
+    leaving.classList.remove("leaving");
+    entering.hidden = false;
+    entering.querySelectorAll(".field").forEach(f => { f.style.opacity = 1; f.style.animation = "none"; });
+    entering.classList.add("entering");
+    setTimeout(() => entering.classList.remove("entering"), 320);
+    refreshModeText();
+  };
+  if (reduced) { swap(); return; }
+  leaving.classList.add("leaving");
+  setTimeout(swap, 220);
+});
+
+/* =========================================================
+   Show / hide password (text toggle)
+========================================================= */
+document.querySelectorAll(".toggle-pass").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const input = document.getElementById(btn.dataset.target);
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = t(show ? "hide" : "show");
+    btn.setAttribute("data-i18n", show ? "hide" : "show");
+  });
+});
+
+/* =========================================================
+   Validation
+========================================================= */
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function setErr(inputId, errId, msg) {
+  const input = document.getElementById(inputId);
+  const err = document.getElementById(errId);
+  err.textContent = msg || "";
+  input.setAttribute("aria-invalid", msg ? "true" : "false");
+  if (msg && !reduced) {
+    input.parentElement.classList.remove("shake");
+    void input.parentElement.offsetWidth;
+    input.parentElement.classList.add("shake");
+  }
+}
+
+/* =========================================================
+   Banner + success overlay + loading
+========================================================= */
+const banner = document.getElementById("banner");
+function showBanner(msg, type) {
+  banner.textContent = msg;
+  banner.className = "banner show " + (type || "error");
+}
+function hideBanner() { banner.className = "banner"; banner.textContent = ""; }
+function showSuccess(titleKey, msgKey, detail) {
+  const o = document.getElementById("successOverlay");
+  document.getElementById("successTitle").textContent = t(titleKey);
+  document.getElementById("successMsg").textContent = detail ? detail : t(msgKey);
+  o.classList.add("show");
+  setTimeout(() => o.classList.remove("show"), 3200);
+}
+function setLoading(btnId, on) {
+  const b = document.getElementById(btnId);
+  b.disabled = on;
+  b.classList.toggle("loading", on);
+}
+
+/* =========================================================
+   Firebase (v10 modular via CDN) with graceful preview fallback
+   👉 Replace the placeholder values with your own Firebase
+      project config (Console → Project settings → Your apps).
+========================================================= */
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+let fb = null;
+const DEMO = firebaseConfig.apiKey.startsWith("PASTE_");
+
+async function initFirebase() {
+  if (DEMO) { document.getElementById("demoBadge").classList.add("show"); return; }
+  try {
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    const app = appMod.initializeApp(firebaseConfig);
+    fb = { auth: authMod.getAuth(app), fns: authMod };
+  } catch (e) {
+    console.warn("Firebase failed to load, falling back to preview mode", e);
+    document.getElementById("demoBadge").classList.add("show");
+  }
+}
+initFirebase();
+
+function friendlyError(code) {
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found": return t("fbWrong");
+    case "auth/email-already-in-use": return t("fbExists");
+    case "auth/weak-password": return t("fbWeak");
+    case "auth/popup-closed-by-user": return t("fbPopup");
+    default: return t("fbGeneric");
+  }
+}
+
+/* ---- Preview-mode local "auth" (localStorage) ---- */
+const demoDb = {
+  _mem: null,
+  users() { const raw = store.get("demo_users"); if (raw) return JSON.parse(raw); return this._mem || {}; },
+  save(u) { this._mem = u; store.set("demo_users", JSON.stringify(u)); }
+};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* =========================================================
+   Handlers
+========================================================= */
+async function handleLogin() {
+  hideBanner();
+  const email = document.getElementById("loginEmail").value.trim();
+  const pass = document.getElementById("loginPass").value;
+  let ok = true;
+  setErr("loginEmail", "loginEmailErr", emailRe.test(email) ? "" : t("errEmail")); ok = ok && emailRe.test(email);
+  setErr("loginPass", "loginPassErr", pass.length >= 6 ? "" : t("errPass")); ok = ok && pass.length >= 6;
+  if (!ok) return;
+
+  setLoading("loginSubmit", true);
+  try {
+    if (fb) {
+      await fb.fns.signInWithEmailAndPassword(fb.auth, email, pass);
+    } else {
+      await wait(900);
+      const u = demoDb.users();
+      if (!u[email] || u[email].pass !== pass) throw { code: "auth/invalid-credential" };
+    }
+    showSuccess("successLogin", "successLoginMsg");
+    loginForm.reset();
+  } catch (err) {
+    showBanner(friendlyError(err.code), "error");
+  } finally {
+    setLoading("loginSubmit", false);
+  }
+}
+
+async function handleSignup() {
+  hideBanner();
+  const name = document.getElementById("suName").value.trim();
+  const email = document.getElementById("suEmail").value.trim();
+  const pass = document.getElementById("suPass").value;
+  const pass2 = document.getElementById("suPass2").value;
+  let ok = true;
+  setErr("suName", "suNameErr", name ? "" : t("errName")); ok = ok && !!name;
+  setErr("suEmail", "suEmailErr", emailRe.test(email) ? "" : t("errEmail")); ok = ok && emailRe.test(email);
+  setErr("suPass", "suPassErr", pass.length >= 6 ? "" : t("errPass")); ok = ok && pass.length >= 6;
+  setErr("suPass2", "suPass2Err", pass === pass2 ? "" : t("errPass2")); ok = ok && pass === pass2;
+  if (!ok) return;
+
+  setLoading("signupSubmit", true);
+  try {
+    if (fb) {
+      const cred = await fb.fns.createUserWithEmailAndPassword(fb.auth, email, pass);
+      await fb.fns.updateProfile(cred.user, { displayName: name });
+    } else {
+      await wait(900);
+      const u = demoDb.users();
+      if (u[email]) throw { code: "auth/email-already-in-use" };
+      u[email] = { name, pass };
+      demoDb.save(u);
+    }
+    showSuccess("successSignup", "successSignupMsg");
+    signupForm.reset();
+  } catch (err) {
+    showBanner(friendlyError(err.code), "error");
+  } finally {
+    setLoading("signupSubmit", false);
+  }
+}
+
+/* Wire buttons directly (click + Enter key) so they work even in
+   sandboxed embeds where native form submission is blocked. */
+document.getElementById("loginSubmit").addEventListener("click", (e) => { e.preventDefault(); handleLogin(); });
+document.getElementById("signupSubmit").addEventListener("click", (e) => { e.preventDefault(); handleSignup(); });
+loginForm.addEventListener("submit", (e) => e.preventDefault());
+signupForm.addEventListener("submit", (e) => e.preventDefault());
+loginForm.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); handleLogin(); } });
+signupForm.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); handleSignup(); } });
+
+document.getElementById("googleBtn").addEventListener("click", async () => {
+  hideBanner();
+  try {
+    if (fb) {
+      const provider = new fb.fns.GoogleAuthProvider();
+      const res = await fb.fns.signInWithPopup(fb.auth, provider);
+      showSuccess("successLogin", "successLoginMsg", res.user.email);
+    } else {
+      await wait(700);
+      showSuccess("successLogin", "successLoginMsg");
+    }
+  } catch (err) {
+    showBanner(friendlyError(err.code), "error");
+  }
+});
+
+document.getElementById("forgotLink").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!emailRe.test(email)) { showBanner(t("resetNeedEmail"), "info"); return; }
+  try {
+    if (fb) await fb.fns.sendPasswordResetEmail(fb.auth, email);
+    else await wait(500);
+    showBanner(t("resetSent"), "info");
+  } catch (err) {
+    showBanner(friendlyError(err.code), "error");
+  }
+});
+
+/* init */
+setLang(lang);
+</script>
+  </body>
+</html>
