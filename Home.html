@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>স্বাগতম · সিলেট স্টুডেন্ট পোর্টাল</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+  :root {
+    --canvas: #FAF9F6;
+    --ink: #1B1A17;
+    --ink-soft: #34322D;
+    --muted: #8A857C;
+    --border: #E7E3DB;
+    --border-strong: #D8D3C8;
+    --gold: #C9A25E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    color: var(--ink); background: var(--canvas);
+    min-height: 100vh; display: flex; flex-direction: column;
+    position: relative; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.lang-bn { font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif; }
+
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(to right, rgba(27,26,23,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(27,26,23,0.03) 1px, transparent 1px),
+      radial-gradient(circle 700px at 50% -12%, rgba(214,199,170,0.26), transparent),
+      radial-gradient(circle 560px at 100% 108%, rgba(190,199,186,0.18), transparent);
+    background-size: 56px 56px, 56px 56px, 100% 100%, 100% 100%;
+  }
+
+  /* ===== Top bar ===== */
+  .topbar { position: relative; z-index: 10; }
+  .topbar-in {
+    max-width: 1000px; margin: 0 auto; padding: 22px 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .wordmark { font-size: 12.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .lang-toggle { display: flex; align-items: center; gap: 2px; font-size: 12.5px; color: var(--muted); }
+  .lang-toggle button {
+    border: none; background: transparent; cursor: pointer; font: inherit; font-size: 12.5px;
+    color: var(--muted); padding: 6px 4px; border-bottom: 1.5px solid transparent;
+    transition: color .25s ease, border-color .25s ease; min-height: 32px;
+  }
+  .lang-toggle button:hover { color: var(--ink); }
+  .lang-toggle button.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .lang-toggle .sep { color: var(--border-strong); }
+
+  /* ===== Welcome ===== */
+  .hero {
+    position: relative; z-index: 5; flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px 24px 80px;
+  }
+  .avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--ink); color: #FCFBF9;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 600;
+    margin-bottom: 26px;
+    opacity: 0; transform: translateY(14px) scale(.92);
+    animation: rise .6s cubic-bezier(.22,1,.36,1) .05s forwards;
+  }
+  @keyframes rise { to { opacity: 1; transform: translateY(0) scale(1); } }
+  h1 {
+    font-family: Georgia, 'Hind Siliguri', 'Times New Roman', serif;
+    font-weight: 400; font-size: clamp(30px, 5vw, 44px);
+    letter-spacing: -0.01em; line-height: 1.2; max-width: 640px;
+    opacity: 0; transform: translateY(14px);
+    animation: rise .6s cubic-bezier(.22,1,.36,1) .15s forwards;
+  }
+  .rule {
+    width: 44px; height: 1.5px; background: var(--gold); border: none;
+    margin: 26px auto;
+    opacity: 0; animation: rise .6s ease .25s forwards;
+  }
+  .sub {
+    font-size: 15.5px; color: var(--ink-soft); line-height: 1.75; max-width: 460px;
+    opacity: 0; transform: translateY(14px);
+    animation: rise .6s cubic-bezier(.22,1,.36,1) .3s forwards;
+  }
+  .date-line {
+    margin-top: 14px; font-size: 13px; color: var(--muted);
+    opacity: 0; transform: translateY(14px);
+    animation: rise .6s cubic-bezier(.22,1,.36,1) .38s forwards;
+  }
+  .btn-logout {
+    margin-top: 40px;
+    border: 1px solid var(--border-strong); background: transparent; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-soft);
+    padding: 12px 30px; border-radius: 8px; min-height: 46px;
+    transition: border-color .2s ease, background .2s ease, transform .15s ease;
+    opacity: 0; transform: translateY(14px);
+    animation: rise .6s cubic-bezier(.22,1,.36,1) .46s forwards;
+  }
+  .btn-logout:hover { border-color: var(--ink); background: #FDFCFA; }
+  .btn-logout:active { transform: scale(.98); }
+
+  .demo-badge {
+    display: none; margin-top: 30px;
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .demo-badge.show { display: block; opacity: 0; animation: rise .6s ease .55s forwards; }
+  .demo-badge::before { content: "● "; color: var(--gold); }
+
+  .foot {
+    position: relative; z-index: 5; text-align: center;
+    font-size: 12px; color: var(--muted); padding: 0 24px 26px; line-height: 1.6;
+  }
+
+  @media (max-width: 480px) {
+    .topbar-in { padding: 18px 20px; }
+    .hero { padding: 30px 20px 60px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    .avatar, h1, .rule, .sub, .date-line, .btn-logout, .demo-badge.show { opacity: 1; transform: none; }
+  }
+</style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true">
+    </div>
+    <header class="topbar">
+      <div class="topbar-in">
+        <span class="wordmark" data-i18n="brand">সিলেট স্টুডেন্ট পোর্টাল</span>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="btnEn" onclick="setLang('en')">English</button>
+          <span class="sep">/</span>
+          <button type="button" id="btnBn" class="active" onclick="setLang('bn')">বাংলা</button>
+        </div>
+      </div>
+    </header>
+    <main class="hero">
+      <span class="avatar" id="avatar">স</span>
+      <h1 id="greeting">স্বাগতম!</h1>
+      <hr class="rule" />
+      <p class="sub" id="subtitle" data-i18n="sub">আপনি সফলভাবে সাইন ইন করেছেন। সিলেট স্টুডেন্ট পোর্টালে আপনাকে পেয়ে আমরা আনন্দিত।</p>
+      <p class="date-line" id="dateLine">
+      </p>
+      <button type="button" class="btn-logout" id="logoutBtn" data-i18n="logout">লগ আউট</button>
+      <div class="demo-badge" id="demoBadge" data-i18n="preview">প্রিভিউ মোড</div>
+    </main>
+    <p class="foot" data-i18n="foot">সিলেট স্টুডেন্ট পোর্টাল — একটি কলেজ প্রজেক্ট।</p>
+    <script>
+/* =========================================================
+   i18n — Bangla default
+========================================================= */
+const T = {
+  bn: {
+    brand: "সিলেট স্টুডেন্ট পোর্টাল",
+    welcome: "স্বাগতম",
+    student: "শিক্ষার্থী",
+    sub: "আপনি সফলভাবে সাইন ইন করেছেন। সিলেট স্টুডেন্ট পোর্টালে আপনাকে পেয়ে আমরা আনন্দিত।",
+    logout: "লগ আউট",
+    preview: "প্রিভিউ মোড",
+    foot: "সিলেট স্টুডেন্ট পোর্টাল — একটি কলেজ প্রজেক্ট।"
+  },
+  en: {
+    brand: "Sylhet Student Portal",
+    welcome: "Welcome",
+    student: "Student",
+    sub: "You have signed in successfully. We're glad to have you at the Sylhet Student Portal.",
+    logout: "Log out",
+    preview: "Preview mode",
+    foot: "Sylhet Student Portal — a college project."
+  }
+};
+
+/* Safe storage — some previews/iframes block localStorage entirely. */
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+};
+let lang = store.get("lang") || "bn";
+let userDisplay = null;
+
+function t(key) { return T[lang][key] !== undefined ? T[lang][key] : T.en[key]; }
+
+function renderGreeting() {
+  const name = userDisplay || t("student");
+  document.getElementById("greeting").textContent = `${t("welcome")}, ${name}!`;
+  document.getElementById("avatar").textContent = name.charAt(0).toUpperCase();
+  let dateStr = "";
+  try {
+    dateStr = new Date().toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  } catch (e) { dateStr = new Date().toDateString(); }
+  document.getElementById("dateLine").textContent = dateStr;
+}
+
+function setLang(l) {
+  lang = l;
+  store.set("lang", l);
+  document.documentElement.lang = l;
+  document.body.classList.toggle("lang-bn", l === "bn");
+  document.getElementById("btnEn").classList.toggle("active", l === "en");
+  document.getElementById("btnBn").classList.toggle("active", l === "bn");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+  renderGreeting();
+}
+
+/* =========================================================
+   Firebase auth guard (v10 CDN) with preview fallback
+   👉 Use the SAME config as your login page.
+========================================================= */
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+const DEMO = firebaseConfig.apiKey.startsWith("PASTE_");
+let fb = null;
+
+function setUser(name) {
+  userDisplay = name && name.trim() ? name.trim() : null;
+  renderGreeting();
+}
+
+async function initAuth() {
+  if (DEMO) {
+    document.getElementById("demoBadge").classList.add("show");
+    setUser(store.get("demo_current_user") || "");
+    return;
+  }
+  try {
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    const app = appMod.initializeApp(firebaseConfig);
+    const auth = authMod.getAuth(app);
+    fb = { auth, fns: authMod };
+    authMod.onAuthStateChanged(auth, (user) => {
+      if (!user) { try { window.location.href = "login-signup.html"; } catch (e) {} return; }
+      setUser(user.displayName || (user.email ? user.email.split("@")[0] : ""));
+    });
+  } catch (e) {
+    console.warn("Firebase failed to load, preview mode", e);
+    document.getElementById("demoBadge").classList.add("show");
+    setUser(store.get("demo_current_user") || "");
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  try { if (fb) await fb.fns.signOut(fb.auth); } catch (e) { /* ignore */ }
+  try { window.location.href = "login-signup.html"; } catch (e) {}
+});
+
+/* init */
+setLang(lang);
+initAuth();
+</script>
+  </body>
+</html>
